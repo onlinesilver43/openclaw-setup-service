@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mintforge — OpenClaw Setup Service</title>
+  <meta name="description" content="Developer-grade OpenClaw setup service for VPS and local machines. Install, configure, secure, and validate your OpenClaw stack." />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121936;
+      --muted: #95a0c2;
+      --text: #edf2ff;
+      --line: #253159;
+      --accent: #7aa2ff;
+      --accent-2: #5eead4;
+      --good: #8bffb0;
+      --max: 1120px;
+      --shadow: 0 20px 60px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(122,162,255,.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(94,234,212,.12), transparent 24%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: inherit; }
+    .wrap { width: min(calc(100% - 32px), var(--max)); margin: 0 auto; }
+    .nav {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(11,16,32,.72);
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 0;
+    }
+    .brand { font-weight: 800; letter-spacing: .2px; }
+    .nav-links { display: flex; gap: 18px; align-items: center; }
+    .nav-links a { text-decoration: none; color: var(--muted); font-size: 14px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 12px 18px; border-radius: 12px; border: 1px solid transparent;
+      text-decoration: none; font-weight: 700; transition: .2s ease;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #9b8cff); color: #0b1020; }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-secondary { border-color: var(--line); color: var(--text); background: rgba(255,255,255,.02); }
+    .hero { padding: 72px 0 40px; }
+    .eyebrow {
+      display: inline-flex; gap: 8px; align-items: center;
+      padding: 6px 10px; border-radius: 999px;
+      border: 1px solid rgba(122,162,255,.28); background: rgba(122,162,255,.09);
+      color: #c9d7ff; font-size: 13px; font-weight: 700;
+    }
+    h1 {
+      font-size: clamp(2.4rem, 5vw, 4.8rem);
+      line-height: 1.02; margin: 16px 0 18px; letter-spacing: -0.03em;
+      max-width: 10.5ch;
+    }
+    .hero-copy {
+      max-width: 760px; color: #d2daf6; font-size: clamp(1rem, 1.6vw, 1.2rem);
+    }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 26px; }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.2fr .8fr; gap: 28px; align-items: start;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .hero-panel { padding: 22px; }
+    .hero-panel h3 { margin-top: 0; font-size: 1rem; }
+    .checklist { padding: 0; margin: 14px 0 0; list-style: none; }
+    .checklist li { display: flex; gap: 10px; margin: 10px 0; color: #d8e2ff; }
+    .checklist li::before { content: "✓"; color: var(--good); font-weight: 800; }
+    section { padding: 34px 0; }
+    h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); margin: 0 0 12px; letter-spacing: -0.02em; }
+    .section-copy { color: var(--muted); max-width: 760px; }
+    .problem-grid, .faq-grid {
+      display: grid; gap: 16px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: 22px;
+    }
+    .problem { padding: 20px; }
+    .problem strong { display: block; margin-bottom: 8px; }
+    .pricing {
+      display: grid; gap: 18px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: 24px;
+    }
+    .tier { padding: 24px; position: relative; overflow: hidden; }
+    .tier.featured { border-color: rgba(122,162,255,.35); box-shadow: 0 24px 80px rgba(122,162,255,.18); }
+    .badge {
+      position: absolute; top: 16px; right: 16px;
+      font-size: 12px; font-weight: 800; color: #06101f;
+      background: var(--accent-2); border-radius: 999px; padding: 6px 10px;
+    }
+    .tier h3 { margin: 0; font-size: 1.2rem; }
+    .price { font-size: 2.4rem; font-weight: 800; margin: 8px 0 2px; }
+    .tier .muted { color: var(--muted); font-size: 14px; }
+    .tier ul { list-style: none; padding: 0; margin: 18px 0 0; }
+    .tier li { margin: 10px 0; color: #dbe4ff; }
+    .tier li::before { content: "• "; color: var(--accent-2); }
+    .faq-item { padding: 20px; }
+    .faq-item h3 { margin: 0 0 8px; font-size: 1rem; }
+    .contact {
+      display: grid; gap: 24px; grid-template-columns: .9fr 1.1fr; margin-top: 24px;
+    }
+    .contact-copy, .contact-form { padding: 24px; }
+    form { display: grid; gap: 14px; }
+    label { font-weight: 700; font-size: 14px; }
+    input, textarea, select {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      background: rgba(255,255,255,.03); color: var(--text);
+      border: 1px solid var(--line); font: inherit;
+    }
+    textarea { min-height: 140px; resize: vertical; }
+    footer { padding: 34px 0 60px; color: var(--muted); font-size: 14px; }
+    .tiny { font-size: 13px; color: var(--muted); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: rgba(255,255,255,.04); padding: .15rem .35rem; border-radius: 8px;
+    }
+    @media (max-width: 920px) {
+      .hero-grid, .contact, .pricing, .problem-grid, .faq-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .hero { padding-top: 46px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <div class="brand">Mintforge</div>
+      <div class="nav-links">
+        <a href="#why">Why us</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contact" class="btn btn-secondary">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">OpenClaw setup-as-a-service</div>
+        <h1>Get OpenClaw working without burning a weekend.</h1>
+        <p class="hero-copy">
+          We install, configure, test, and harden your OpenClaw stack on a VPS or local machine.
+          That includes models, memory, search, skills, permissions, and a clean handoff so you get a usable system, not a half-finished repo clone.
+        </p>
+        <div class="hero-actions">
+          <a href="#contact" class="btn btn-primary">Request setup</a>
+          <a href="#pricing" class="btn btn-secondary">See packages</a>
+        </div>
+      </div>
+      <aside class="card hero-panel">
+        <h3>What this service covers</h3>
+        <ul class="checklist">
+          <li>OpenClaw install + base configuration</li>
+          <li>OpenAI / Anthropic and local Ollama setup</li>
+          <li>Memory and search integration</li>
+          <li>Skill installation and runtime validation</li>
+          <li>Security hardening and config cleanup</li>
+          <li>Deployment proof and handoff notes</li>
+        </ul>
+      </aside>
+    </div>
+  </header>
+
+  <section id="why">
+    <div class="wrap">
+      <h2>The hard part is not cloning the repo.</h2>
+      <p class="section-copy">
+        Most OpenClaw failures happen after install: provider wiring, Ollama networking, memory retrieval,
+        search endpoints, tool permissions, channel integrations, and services that do not stay healthy.
+        We fix the whole stack and validate it end to end.
+      </p>
+      <div class="problem-grid">
+        <div class="card problem">
+          <strong>Faster path to usable</strong>
+          Skip trial-and-error setup across models, skills, memory, search, and service management.
+        </div>
+        <div class="card problem">
+          <strong>Built for developers</strong>
+          Clean config, explicit scope, no vague consulting deliverables, and a real technical handoff.
+        </div>
+        <div class="card problem">
+          <strong>Fixed-scope pricing</strong>
+          Pick a package, know what is included, and avoid open-ended setup time.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="wrap">
+      <h2>Pricing</h2>
+      <p class="section-copy">
+        Positioned above basic install gigs and below enterprise consulting. Best fit for founders, developers, and operators who want OpenClaw usable for daily work.
+      </p>
+      <div class="pricing">
+        <article class="card tier">
+          <h3>Basic</h3>
+          <div class="price">$149</div>
+          <div class="muted">2–3 days</div>
+          <ul>
+            <li>OpenClaw install and base config</li>
+            <li>Gateway running</li>
+            <li>1 hosted model provider connected</li>
+            <li>5 vetted skills installed</li>
+            <li>Basic validation test</li>
+            <li>Handoff notes</li>
+          </ul>
+        </article>
+        <article class="card tier featured">
+          <div class="badge">Recommended</div>
+          <h3>Professional</h3>
+          <div class="price">$299</div>
+          <div class="muted">3–4 days</div>
+          <ul>
+            <li>Everything in Basic</li>
+            <li>Hosted + local Ollama model setup</li>
+            <li>Memory system configured</li>
+            <li>Lossless context compaction installed</li>
+            <li>SearXNG integrated</li>
+            <li>10 vetted skills installed and tested</li>
+            <li>Security hardening pass</li>
+            <li>Custom SOUL.md for your use case</li>
+            <li>End-to-end validation</li>
+          </ul>
+        </article>
+        <article class="card tier">
+          <h3>Premium</h3>
+          <div class="price">$499</div>
+          <div class="muted">4–6 days</div>
+          <ul>
+            <li>Everything in Professional</li>
+            <li>Telegram or Discord integration</li>
+            <li>Heartbeat monitoring cron</li>
+            <li>Reflection / maintenance cron</li>
+            <li>Antfarm workflow setup</li>
+            <li>1 custom skill adjustment</li>
+            <li>Extended handoff documentation</li>
+            <li>30 days of setup support</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2>FAQ</h2>
+      <div class="faq-grid">
+        <div class="card faq-item">
+          <h3>Do you work on VPS and local machines?</h3>
+          <p>Yes. Ubuntu VPS is the cleanest path, but we can also work with Linux or macOS local environments depending on your package and constraints.</p>
+        </div>
+        <div class="card faq-item">
+          <h3>Do I need API keys already set up?</h3>
+          <p>Usually yes for hosted providers. If you want local models, we can configure Ollama as part of the build.</p>
+        </div>
+        <div class="card faq-item">
+          <h3>Is this custom app development?</h3>
+          <p>No. This is fixed-scope setup, configuration, validation, and handoff. Deep custom product work is out of scope.</p>
+        </div>
+        <div class="card faq-item">
+          <h3>Can you add Discord or Telegram bots?</h3>
+          <p>Yes, in Premium. We can wire the channel integration and validate event flow end to end.</p>
+        </div>
+        <div class="card faq-item">
+          <h3>How do you handle deployment?</h3>
+          <p>This site deploys automatically to GitHub Pages from a GitHub Actions workflow. No manual publish step required.</p>
+        </div>
+        <div class="card faq-item">
+          <h3>What happens after delivery?</h3>
+          <p>You get a working environment, validation proof, and documentation. Premium includes longer post-delivery support for setup issues.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <h2>Request a setup</h2>
+      <div class="contact">
+        <div class="card contact-copy">
+          <h3>Tell us what environment you want to run</h3>
+          <p>
+            Include your deployment target, whether you want hosted or local models, and whether you need memory,
+            search, and channel integrations. We will reply with fit, scope, and next steps.
+          </p>
+          <p class="tiny">
+            Contact form uses Formspree. Replace the placeholder endpoint in <code>index.html</code> with your real form ID if needed.
+          </p>
+        </div>
+        <div class="card contact-form">
+          <form action="https://formspree.io/f/xblyyqjq" method="POST">
+            <div>
+              <label for="name">Name</label>
+              <input id="name" name="name" type="text" required />
+            </div>
+            <div>
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" required />
+            </div>
+            <div>
+              <label for="package">Package</label>
+              <select id="package" name="package">
+                <option>Basic — $149</option>
+                <option selected>Professional — $299</option>
+                <option>Premium — $499</option>
+              </select>
+            </div>
+            <div>
+              <label for="message">Project details</label>
+              <textarea id="message" name="message" placeholder="VPS or local machine, model providers, Ollama, memory, search, channel integrations, timeline..." required></textarea>
+            </div>
+            <input type="hidden" name="_subject" value="OpenClaw setup inquiry" />
+            <button class="btn btn-primary" type="submit">Send request</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      Mintforge · OpenClaw setup service · Built for developers who want the stack working end to end.
+    </div>
+  </footer>
+</body>
+</html>
